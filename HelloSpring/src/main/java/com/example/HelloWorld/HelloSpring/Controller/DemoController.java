@@ -29,20 +29,17 @@ public class DemoController {
     public record AuthResponse(String message) {}
 
     @GetMapping("/hello")
-    public String SayHello()
-    {
+    public String SayHello() {
         return "Hello World";
     }
 
-     @GetMapping("/hello/{name}")
-    public String SayHello(@PathVariable String name)
-    {
+    @GetMapping("/hello/{name}")
+    public String SayHello(@PathVariable String name) {
         return "Hello " + name;
     }
 
     @GetMapping("/")
-    public String FixError()
-    {
+    public String FixError() {
         return "Please use /hello or /hello/{name} to access the endpoints.";
     }
 
@@ -57,6 +54,38 @@ public class DemoController {
         {
             return "Invalid credentials.";
         }
+    } // Login method ends here
+
+    @GetMapping("/student")
+    public ResponseEntity<String> studentWelcome() {
+
+        String html = """
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Student Welcome</title>
+                </head>
+                <body>
+                    <h1 id="message"></h1>
+
+                    <script>
+                        let name = prompt("Enter your name:");
+
+                        if (name !== null && name.trim() !== "") {
+                            document.getElementById("message").textContent =
+                                "Welcome Congratulations, " + name;
+                        } else {
+                            document.getElementById("message").textContent =
+                                "Please enter a valid name.";
+                        }
+                    </script>
+                </body>
+                </html>
+                """;
+
+        return ResponseEntity.ok()
+                .header("Content-Type", "text/html")
+                .body(html);
     }
 
     @PostMapping("/register")
@@ -96,4 +125,7 @@ public class DemoController {
 
         return ResponseEntity.ok(new AuthResponse("Welcome, " + credentials.username().trim() + "!"));
     }
+    // New branch created and added comments in controller - Shubham Mehta
+}
+    //comment Add by Amol Bhardwal
 }
