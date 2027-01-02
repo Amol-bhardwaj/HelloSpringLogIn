@@ -1,12 +1,32 @@
 package com.example.HelloWorld.HelloSpring.Controller;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 public class DemoController {
+
+    private final Map<String, String> users = new ConcurrentHashMap<>();
+
+    public DemoController() {
+        users.put("admin", "12345");
+    }
+
+    public record Credentials(
+            @JsonAlias("name") String username,
+            String password
+    ) {}
+
+    public record AuthResponse(String message) {}
 
     @GetMapping("/hello")
     public String SayHello() {
@@ -23,17 +43,15 @@ public class DemoController {
         return "Please use /hello or /hello/{name} to access the endpoints.";
     }
 
-    final String name = "admin";
-    final String password = "12345";
-
     @GetMapping("/login/{name}/{password}")
-    public String LogIn(@PathVariable String name,
-                        @PathVariable String password) {
-
-        if (name.equals(this.name) && password.equals(this.password)) {
-            return "Welcome Congratulations, " + name
-                    + " You have successfully logged in.";
-        } else {
+    public String LogIn(@PathVariable String name, @PathVariable String password)
+    {
+        if(password.equals(users.get(name)))
+        {
+            return "Welcome Congratulations, " + name+" You have successfully logged in.";
+        }
+        else
+        {
             return "Invalid credentials.";
         }
     } // Login method ends here
@@ -70,6 +88,43 @@ public class DemoController {
                 .body(html);
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@RequestBody Credentials credentials) {
+        if (credentials == null
+                || credentials.username() == null
+                || credentials.username().isBlank()
+                || credentials.password() == null
+                || credentials.password().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(new AuthResponse("Username and password are required."));
+        }
+
+        if (users.putIfAbsent(credentials.username().trim(), credentials.password()) != null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new AuthResponse("Username already exists."));
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new AuthResponse("User registered successfully."));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@RequestBody Credentials credentials) {
+        if (credentials == null
+                || credentials.username() == null
+                || credentials.password() == null) {
+            return ResponseEntity.badRequest()
+                    .body(new AuthResponse("Username and password are required."));
+        }
+
+        String storedPassword = users.get(credentials.username().trim());
+        if (!credentials.password().equals(storedPassword)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new AuthResponse("Invalid credentials."));
+        }
+
+        return ResponseEntity.ok(new AuthResponse("Welcome, " + credentials.username().trim() + "!"));
+    }
     // New branch created and added comments in controller - Shubham Mehta
 }
     //comment Add by Amol Bhardwal
