@@ -1,6 +1,7 @@
 
 package com.example.HelloWorld.HelloSpring.Controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -11,7 +12,7 @@ public class DemoController {
 
     // 1. Simple Hello API
     @GetMapping("/hello")
-    public String sayHello() {k
+    public String sayHello() {
         return "Hello, World!";
     }
 
@@ -27,7 +28,7 @@ public class DemoController {
         return "Please use /hello or /hello/{name} to access the endpoint.";
     }
 
-    // 4. Login API
+    // 4. Login API - HTML Login Form
     @GetMapping(value = "/login", produces = "text/html")
     public String login(
             @RequestParam(required = false) String name,
@@ -60,4 +61,52 @@ public class DemoController {
             return "<h2>Invalid Credentials!</h2>";
         }
     }
+
+    // 5. Login using PathVariable
+    @GetMapping("/login/{name}/{password}")
+    public String loginWithPath(
+            @PathVariable String name,
+            @PathVariable String password) {
+
+        if (name.equals("Khwahish") && password.equals("1234")) {
+            return "Welcome Congratulations, " + name
+                    + "! You have successfully logged in.";
+        } else {
+            return "Invalid credentials.";
+        }
+    }
+
+    // 6. Student Welcome API
+    @GetMapping("/student")
+    public ResponseEntity<String> studentWelcome() {
+
+        String html = """
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Student Welcome</title>
+                </head>
+                <body>
+                    <h1 id="message"></h1>
+
+                    <script>
+                        let name = prompt("Enter your name:");
+
+                        if (name !== null && name.trim() !== "") {
+                            document.getElementById("message").textContent =
+                                "Welcome Congratulations, " + name;
+                        } else {
+                            document.getElementById("message").textContent =
+                                "Please enter a valid name.";
+                        }
+                    </script>
+                </body>
+                </html>
+                """;
+
+        return ResponseEntity.ok()
+                .header("Content-Type", "text/html")
+                .body(html);
+    }
+
 }
